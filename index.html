@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nota Interaktif: Kadar Tindak Balas</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN for icons -->
+    <script src="https://unpkg.com/lucide-react@0.378.0/dist/lucide-react.js"></script>
+    <style>
+        /* Custom styles and color theme variables */
+        :root {
+            --primary-green: #2ECC71;
+            --secondary-blue: #3498DB;
+            --light-blue: #EBF5FB;
+            --dark-blue-bg: #2C3E50;
+            --text-light: #ECF0F1;
+        }
+
+        /* Basic styling for the body */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-blue-bg);
+            color: var(--text-light);
+        }
+
+        /* Styling for the active navigation tab */
+        .nav-link.active {
+            background-color: var(--primary-green);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Styling for navigation link hover effect */
+        .nav-link:not(.active):hover {
+            background-color: var(--secondary-blue);
+            color: white;
+        }
+
+        /* Styling for cards and sections */
+        .card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Custom animation for content fade-in */
+        .content-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Styling for accordion button in Faktor-Faktor section */
+        .accordion-button {
+            transition: background-color 0.3s;
+        }
+        .accordion-button.active, .accordion-button:hover {
+            background-color: var(--secondary-blue);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+        }
+        
+        /* Styling for quiz buttons */
+        .quiz-option:hover {
+            transform: scale(1.03);
+            background-color: var(--secondary-blue);
+        }
+        .quiz-option.correct {
+            background-color: var(--primary-green) !important;
+            color: white;
+            border-color: #27AE60;
+        }
+        .quiz-option.incorrect {
+            background-color: #E74C3C !important;
+            color: white;
+            border-color: #C0392B;
+        }
+        .quiz-option:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+<body class="min-h-screen">
+    
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold" style="color: var(--primary-green);">Jom Terokai: Kimia SPM</h1>
+            <p class="text-xl mt-2" style="color: var(--secondary-blue);">Kadar Tindak Balas</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8">
+            <button data-tab="pengenalan" class="nav-link active text-sm md:text-base font-semibold py-3 px-6 rounded-full transition-all duration-300 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rocket"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.3.05-3.05-.64-.75-2.2-1.3-3.05-1.95V6.5c0-.98.98-2 2-2h3.5c.7 0 1.5.7 1.5 1.5v3c0 .83.7 1.5 1.5 1.5h3c.82 0 1.5.67 1.5 1.5v3.5c0 .98-1.02 2-2 2h-3.5c-.7 0-1.5-.7-1.5-1.5v-3c0-.83-.7-1.5-1.5-1.5h-3c-1.02 0-2 .98-2 2z"/><path d="m15 15 .346.654A5 5 0 0 1 12.346 22H12a2 2 0 0 1-2-2z"/></svg> Pengenalan</button>
+            <button data-tab="faktor" class="nav-link text-sm md:text-base font-semibold py-3 px-6 rounded-full transition-all duration-300 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flask-conical"><path d="M10 2v7.31"/><path d="M14 9.31V2"/><path d="M3 13h18"/><path d="M14 22a4 4 0 0 0-8 0h8z"/><path d="M6 13L2 22"/><path d="M18 13l4 9"/></svg> Faktor-Faktor</button>
+            <button data-tab="teori" class="nav-link text-sm md:text-base font-semibold py-3 px-6 rounded-full transition-all duration-300 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-atom"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M3.8 20.2c-2.04-2.03-.02-7.36 4.5-11.9 4.54-4.52 9.87-6.54 11.9-4.5 2.04 2.03.02 7.36-4.5 11.9-4.54 4.52-9.87-6.54-11.9 4.5Z"/></svg> Teori Perlanggaran</button>
+            <button data-tab="kuiz" class="nav-link text-sm md:text-base font-semibold py-3 px-6 rounded-full transition-all duration-300 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain-circuit"><path d="M12 5a3 3 0 1 0-5.993.119c.004.053.007.107.007.161V6m5.993-.881A3 3 0 1 1 18 5.119v.762c0 .054.003.108.007.161M12 12a3 3 0 1 0-5.993.119c.004.053.007.107.007.161V13m5.993-.881A3 3 0 1 1 18 12.119v.762c0 .054.003.108.007.161M12 19a3 3 0 1 0-5.993.119c.004.053.007.107.007.161V20m5.993-.881A3 3 0 1 1 18 19.119v.762c0 .054.003.108.007.161M6 6h.01M6 13h.01M6 20h.01M18 6h.01M18 13h.01M18 20h.01M12 6V5M12 13v-1M12 20v-1M12 12h-1M12 19h-1M6 13H5M6 20H5M18 13h1M18 20h1M12 6a1 1 0 1 0-2 0 1 1 0 0 0 2 0Z"/><path d="M12 13a1 1 0 1 0-2 0 1 1 0 0 0 2 0Z"/><path d="M12 20a1 1 0 1 0-2 0 1 1 0 0 0 2 0Z"/></svg> Kuiz Uji Minda</button>
+        </nav>
+
+        <main id="content-container">
+            <!-- Pengenalan Section -->
+            <section id="pengenalan" class="tab-content content-fade-in">
+                <div class="card rounded-xl p-6 md:p-8">
+                    <h2 class="text-3xl font-bold mb-4" style="color: var(--primary-green);">🚀 Definisi Kadar Tindak Balas</h2>
+                    <p class="text-lg mb-4">
+                        Kadar tindak balas ialah sukatan perubahan kuantiti bahan tindak balas atau hasil tindak balas per unit masa. Secara mudah, ia adalah ukuran seberapa <strong>cepat</strong> atau <strong>lambat</strong> sesuatu tindak balas itu berlaku.
+                    </p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="p-4 rounded-lg bg-gray-700/50">
+                            <h3 class="text-xl font-semibold mb-2" style="color: var(--primary-green);">⚡ Tindak Balas Cepat</h3>
+                            <p>Perubahan berlaku dalam masa yang singkat.</p>
+                            <ul class="list-disc list-inside mt-2">
+                                <li>Pembakaran pita magnesium</li>
+                                <li>Tindak balas pemendakan</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-lg bg-gray-700/50">
+                            <h3 class="text-xl font-semibold mb-2" style="color: var(--secondary-blue);">🐢 Tindak Balas Perlahan</h3>
+                            <p>Perubahan mengambil masa yang lama.</p>
+                             <ul class="list-disc list-inside mt-2">
+                                <li>Pengeratan besi</li>
+                                <li>Proses fotosintesis</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold mt-8 mb-4" style="color: var(--primary-green);">📈 Formula Pengiraan</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-lg bg-gray-700/50">
+                            <h4 class="font-semibold text-lg">1. Kadar Tindak Balas Purata</h4>
+                            <p class="text-gray-300">Kadar = (Perubahan Kuantiti) / (Masa Diambil)</p>
+                        </div>
+                         <div class="p-4 rounded-lg bg-gray-700/50">
+                            <h4 class="font-semibold text-lg">2. Kadar Tindak Balas Pada Masa Tertentu</h4>
+                            <p class="text-gray-300">Kadar pada masa *t* = Kecerunan tangen pada graf</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Faktor-Faktor Section -->
+            <section id="faktor" class="tab-content hidden content-fade-in">
+                <div class="card rounded-xl p-6 md:p-8">
+                    <h2 class="text-3xl font-bold mb-6" style="color: var(--primary-green);">🧪 Faktor-Faktor Mempengaruhi Kadar Tindak Balas</h2>
+                    <div id="accordion-container" class="space-y-4">
+                        <!-- Accordion Item 1: Saiz -->
+                        <div>
+                            <button class="accordion-button w-full text-left font-semibold text-lg p-4 rounded-lg flex justify-between items-center" style="background-color: #34495E;">
+                                <span>1. Saiz Bahan Tindak Balas (Pepejal)</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0 transition-transform duration-300"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 bg-gray-700/30 rounded-b-lg">
+                                    <p><strong>Prinsip:</strong> Semakin kecil saiz bahan, semakin besar jumlah luas permukaan yang terdedah.</p>
+                                    <p><strong>Kesan:</strong> Frekuensi perlanggaran berkesan meningkat, kadar tindak balas meningkat.</p>
+                                    <p class="mt-2"><strong>Contoh:</strong> Serbuk zink bertindak balas lebih cepat daripada ketulan zink dengan asid.</p>
+                                    <div class="mt-4">
+                                        <h4 class="font-semibold mb-2 text-md text-gray-200">Tonton video di bawah untuk melihat eksperimen kesan saiz:</h4>
+                                        <div class="relative w-full" style="padding-top: 56.25%;">
+                                            <iframe class="absolute top-0 left-0 w-full h-full rounded-lg shadow-lg" src="https://www.youtube.com/embed/rgBbBaTLqsU?si=0xEk7pv9uEmaBORg" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Accordion Item 2: Kepekatan -->
+                        <div>
+                            <button class="accordion-button w-full text-left font-semibold text-lg p-4 rounded-lg flex justify-between items-center" style="background-color: #34495E;">
+                                <span>2. Kepekatan Larutan</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0 transition-transform duration-300"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 bg-gray-700/30 rounded-b-lg">
+                                    <p><strong>Prinsip:</strong> Semakin tinggi kepekatan, semakin banyak bilangan zarah per unit isi padu.</p>
+                                    <p><strong>Kesan:</strong> Zarah lebih rapat dan kerap berlanggar. Frekuensi perlanggaran berkesan meningkat, dan kadar tindak balas meningkat.</p>
+                                    <p class="mt-2"><strong>Contoh:</strong> Asid hidroklorik pekat bertindak balas lebih cepat daripada asid cair.</p>
+                                    <div class="mt-4">
+                                        <h4 class="font-semibold mb-2 text-md text-gray-200">Tonton video di bawah untuk melihat eksperimen kesan kepekatan:</h4>
+                                        <div class="relative w-full" style="padding-top: 56.25%;">
+                                            <iframe class="absolute top-0 left-0 w-full h-full rounded-lg shadow-lg" src="https://www.youtube.com/embed/7ReRj3qW8lo?si=tZhPZUDC8w4ppUMl" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Accordion Item 3: Suhu -->
+                        <div>
+                            <button class="accordion-button w-full text-left font-semibold text-lg p-4 rounded-lg flex justify-between items-center" style="background-color: #34495E;">
+                                <span>3. Suhu 🔥</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0 transition-transform duration-300"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                             <div class="accordion-content">
+                                <div class="p-4 bg-gray-700/30 rounded-b-lg">
+                                    <p><strong>Prinsip:</strong> Suhu tinggi meningkatkan tenaga kinetik purata zarah.</p>
+                                    <p><strong>Kesan:</strong> Zarah bergerak lebih laju, lebih kerap berlanggar, dan lebih banyak perlanggaran mempunyai tenaga melebihi tenaga pengaktifan. Frekuensi perlanggaran berkesan meningkat.</p>
+                                    <div class="mt-4">
+                                        <h4 class="font-semibold mb-2 text-md text-gray-200">Tonton video di bawah untuk melihat eksperimen kesan suhu:</h4>
+                                        <div class="relative w-full" style="padding-top: 56.25%;">
+                                            <iframe class="absolute top-0 left-0 w-full h-full rounded-lg shadow-lg" src="https://www.youtube.com/embed/8blLe2OloAM?si=mor-J5jZ4dM7tRNg" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Accordion Item 4: Tekanan -->
+                        <div>
+                            <button class="accordion-button w-full text-left font-semibold text-lg p-4 rounded-lg flex justify-between items-center" style="background-color: #34495E;">
+                                <span>4. Tekanan (Gas Sahaja) 💨</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0 transition-transform duration-300"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 bg-gray-700/30 rounded-b-lg">
+                                    <p><strong>Prinsip:</strong> Tekanan tinggi memampatkan gas, mengurangkan isi padu.</p>
+                                    <p><strong>Kesan:</strong> Bilangan zarah per unit isi padu bertambah. Frekuensi perlanggaran berkesan meningkat.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Accordion Item 5: Mangkin -->
+                        <div>
+                            <button class="accordion-button w-full text-left font-semibold text-lg p-4 rounded-lg flex justify-between items-center" style="background-color: #34495E;">
+                                <span>5. Mangkin</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0 transition-transform duration-300"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                             <div class="accordion-content">
+                                <div class="p-4 bg-gray-700/30 rounded-b-lg">
+                                    <p><strong>Prinsip:</strong> Mangkin ialah bahan yang mengubah kadar tindak balas tanpa digunakan dalam tindak balas.</p>
+                                    <p><strong>Bagaimana ia berfungsi:</strong> Menyediakan laluan alternatif dengan <strong>tenaga pengaktifan (Ea) yang lebih rendah.</strong></p>
+                                    <p><strong>Kesan:</strong> Lebih banyak perlanggaran berkesan berlaku, kadar tindak balas meningkat.</p>
+                                    <div class="mt-4">
+                                        <h4 class="font-semibold mb-2 text-md text-gray-200">Tonton video di bawah untuk melihat bagaimana mangkin berfungsi dalam eksperimen sebenar:</h4>
+                                        <div class="relative w-full" style="padding-top: 56.25%;">
+                                            <iframe class="absolute top-0 left-0 w-full h-full rounded-lg shadow-lg" src="https://www.youtube.com/embed/K0xqB5S-C74?si=q0VN-uAU27Ay2CGT" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Teori Perlanggaran Section -->
+            <section id="teori" class="tab-content hidden content-fade-in">
+                <div class="card rounded-xl p-6 md:p-8">
+                    <h2 class="text-3xl font-bold mb-4" style="color: var(--primary-green);">💥 Teori Perlanggaran</h2>
+                    <p class="text-lg mb-6">
+                        Teori ini menerangkan bagaimana tindak balas kimia berlaku di peringkat zarah. Untuk tindak balas berlaku, zarah-zarah mesti memenuhi <strong>DUA syarat utama</strong> semasa berlanggar:
+                    </p>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-lg bg-gray-700/50">
+                            <h3 class="font-semibold text-xl" style="color: var(--secondary-blue);">1. Tenaga Pengaktifan (Ea) yang Mencukupi</h3>
+                            <p>Zarah mesti berlanggar dengan tenaga minimum yang diperlukan untuk memulakan tindak balas.</p>
+                        </div>
+                         <div class="p-4 rounded-lg bg-gray-700/50">
+                            <h3 class="font-semibold text-xl" style="color: var(--secondary-blue);">2. Orientasi Perlanggaran yang Betul</h3>
+                            <p>Zarah mesti berlanggar pada sudut dan kedudukan yang betul untuk ikatan kimia lama putus dan ikatan baharu terbentuk.</p>
+                        </div>
+                    </div>
+                    <div class="mt-8 p-4 rounded-lg" style="background-color: var(--primary-green); color: var(--dark-blue-bg);">
+                        <h3 class="text-xl font-bold">Perlanggaran Berkesan</h3>
+                        <p>Hanya perlanggaran yang memenuhi kedua-dua syarat di atas akan menghasilkan tindak balas. Ini dipanggil <strong>Perlanggaran Berkesan</strong>. Kadar tindak balas bergantung pada <strong>frekuensi perlanggaran berkesan</strong>.</p>
+                    </div>
+                    <div class="mt-6 text-center">
+                       <p class="text-sm italic">Bayangkan dua zarah sebagai kapal angkasa yang cuba berlabuh. Mereka bukan sahaja perlu bergerak cukup laju (tenaga), tetapi juga perlu berada pada kedudukan yang betul (orientasi) untuk berjaya.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kuiz Section -->
+            <section id="kuiz" class="tab-content hidden content-fade-in">
+                <div class="card rounded-xl p-6 md:p-8 text-center">
+                    <div id="quiz-start-screen">
+                        <h2 class="text-3xl font-bold mb-4" style="color: var(--primary-green);">🧠 Kuiz Uji Minda</h2>
+                        <p class="mb-8 text-lg">Uji kefahaman anda tentang Kadar Tindak Balas. Terdapat 20 soalan. Sedia?</p>
+                        <button id="start-quiz-btn" class="text-white font-bold py-3 px-8 rounded-full text-lg transition-transform duration-200 hover:scale-105" style="background-color: var(--primary-green);">Mula Kuiz!</button>
+                    </div>
+                    
+                    <div id="quiz-container" class="hidden">
+                        <div id="quiz-header" class="mb-4 text-left">
+                            <p class="text-lg">Soalan <span id="question-number"></span> dari 20</p>
+                            <div class="w-full bg-gray-700 rounded-full h-2.5 mt-2">
+                                <div id="progress-bar" class="h-2.5 rounded-full" style="background-color: var(--primary-green); width: 0%;"></div>
+                            </div>
+                        </div>
+                        <h3 id="question-text" class="text-2xl font-semibold mb-6 text-left"></h3>
+                        <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Quiz options will be inserted here by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div id="quiz-end-screen" class="hidden">
+                        <h2 class="text-3xl font-bold mb-4" style="color: var(--primary-green);">Tahniah, Kuiz Selesai!</h2>
+                        <p class="text-2xl mb-2">Skor Akhir Anda:</p>
+                        <p id="final-score" class="text-5xl font-bold mb-8" style="color: var(--secondary-blue);"></p>
+                        <button id="restart-quiz-btn" class="text-white font-bold py-3 px-8 rounded-full text-lg transition-transform duration-200 hover:scale-105" style="background-color: var(--primary-green);">Cuba Lagi</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Tab Navigation Logic
+            const tabs = document.querySelectorAll('.nav-link');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Deactivate all tabs and hide all content
+                    tabs.forEach(item => item.classList.remove('active'));
+                    contents.forEach(content => content.classList.add('hidden'));
+
+                    // Activate the clicked tab and show its content
+                    tab.classList.add('active');
+                    const targetContent = document.getElementById(tab.dataset.tab);
+                    targetContent.classList.remove('hidden');
+                });
+            });
+
+            // Accordion Logic for Faktor-Faktor
+            const accordionButtons = document.querySelectorAll('.accordion-button');
+            accordionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.nextElementSibling;
+                    const icon = button.querySelector('svg');
+
+                    button.classList.toggle('active');
+
+                    if (button.classList.contains('active')) {
+                        content.style.maxHeight = content.scrollHeight + "px";
+                        content.style.padding = "1rem";
+                        icon.style.transform = "rotate(180deg)";
+                    } else {
+                        content.style.maxHeight = "0";
+                        content.style.padding = "0 1rem";
+                         icon.style.transform = "rotate(0deg)";
+                    }
+                });
+            });
+
+            // Quiz Logic
+            const quizData = [
+                { question: "Antara berikut, yang manakah tindak balas yang paling perlahan?", options: ["Pengeratan paku besi", "Pembakaran kertas", "Letupan bom", "Tindak balas asid dan alkali"], answer: "Pengeratan paku besi" },
+                { question: "Apakah unit bagi kadar tindak balas jika isi padu gas diukur?", options: ["g s⁻¹", "mol s⁻¹", "cm³ s⁻¹", "mol dm⁻³ s⁻¹"], answer: "cm³ s⁻¹" },
+                { question: "Kadar tindak balas antara zink dan asid hidroklorik boleh ditingkatkan dengan...", options: ["Menggunakan ketulan zink yang besar", "Menyejukkan campuran", "Menambahkan serbuk zink", "Mencairkan asid"], answer: "Menambahkan serbuk zink" },
+                { question: "Apakah fungsi mangkin dalam suatu tindak balas?", options: ["Meningkatkan tenaga kinetik zarah", "Menyediakan laluan tindak balas dengan tenaga pengaktifan yang lebih rendah", "Meningkatkan jumlah hasil tindak balas", "Mengurangkan frekuensi perlanggaran"], answer: "Menyediakan laluan tindak balas dengan tenaga pengaktifan yang lebih rendah" },
+                { question: "Definisi bagi tenaga pengaktifan ialah...", options: ["Tenaga minimum yang diperlukan untuk memulakan tindak balas", "Tenaga yang dibebaskan semasa tindak balas", "Jumlah tenaga yang dimiliki oleh bahan tindak balas", "Perbezaan tenaga antara hasil dan bahan tindak balas"], answer: "Tenaga minimum yang diperlukan untuk memulakan tindak balas" },
+                { question: "Apabila suhu tindak balas meningkat, kadar tindak balas meningkat kerana I. Zarah bergerak lebih laju II. Frekuensi perlanggaran meningkat III. Frekuensi perlanggaran berkesan meningkat IV. Tenaga pengaktifan berkurang", options: ["I dan II sahaja", "I, II dan III sahaja", "III dan IV sahaja", "Semua di atas"], answer: "I, II dan III sahaja" },
+                { question: "Dalam Proses Haber (N₂ + 3H₂ ⇌ 2NH₃), apakah mangkin yang digunakan?", options: ["Plumbum", "Vanadium(V) oksida", "Besi", "Platinum"], answer: "Besi" },
+                { question: "Mengapakah serbuk kalsium karbonat bertindak balas lebih cepat dengan asid berbanding ketulan?", options: ["Serbuk mempunyai jisim yang lebih besar", "Serbuk mempunyai jumlah luas permukaan yang lebih besar", "Serbuk lebih tumpat", "Serbuk meningkatkan suhu tindak balas"], answer: "Serbuk mempunyai jumlah luas permukaan yang lebih besar" },
+                { question: "Menurut Teori Perlanggaran, perlanggaran berkesan berlaku apabila zarah-zarah berlanggar dengan...", options: ["Tenaga yang mencukupi dan orientasi yang betul", "Kelajuan yang tinggi sahaja", "Orientasi yang betul sahaja", "Sebarang tenaga dan sebarang orientasi"], answer: "Tenaga yang mencukupi dan orientasi yang betul" },
+                { question: "Jika kepekatan larutan bahan tindak balas digandakan, kadar tindak balas dijangka akan...", options: ["Berkurang separuh", "Tidak berubah", "Meningkat", "Menjadi sifar"], answer: "Meningkat" },
+                { question: "Antara graf berikut, yang manakah menunjukkan tindak balas yang paling cepat?", options: ["Graf yang paling curam pada permulaan", "Graf yang paling landai", "Graf yang mencapai aras mendatar paling lewat", "Graf berbentuk garis lurus"], answer: "Graf yang paling curam pada permulaan" },
+                { question: "Dalam eksperimen untuk mengkaji kesan suhu, pembolehubah yang dimalarkan ialah...", options: ["Suhu", "Masa", "Kepekatan dan saiz bahan", "Isi padu gas yang terkumpul"], answer: "Kepekatan dan saiz bahan" },
+                { question: "Apakah yang berlaku kepada jisim mangkin pada akhir tindak balas?", options: ["Bertambah", "Berkurang", "Tidak berubah", "Menjadi sifar"], answer: "Tidak berubah" },
+                { question: "Meningkatkan tekanan dalam tindak balas gas akan...", options: ["Meningkatkan isi padu bekas", "Meningkatkan bilangan zarah per unit isi padu", "Mengurangkan tenaga kinetik zarah", "Mengurangkan frekuensi perlanggaran"], answer: "Meningkatkan bilangan zarah per unit isi padu" },
+                { question: "Enzim dalam badan manusia bertindak sebagai...", options: ["Perencat", "Mangkin biologi", "Bahan tindak balas", "Hasil tindak balas"], answer: "Mangkin biologi" },
+                { question: "Kadar tindak balas adalah sifar apabila...", options: ["Tindak balas baru bermula", "Salah satu bahan tindak balas telah habis digunakan", "Suhu adalah malar", "Mangkin digunakan"], answer: "Salah satu bahan tindak balas telah habis digunakan" },
+                { question: "Tindak balas penguraian hidrogen peroksida dipercepatkan oleh...", options: ["Asid sulfurik", "Natrium klorida", "Mangan(IV) oksida", "Kuprum(II) sulfat"], answer: "Mangan(IV) oksida" },
+                { question: "Semasa tindak balas berlaku, kepekatan bahan tindak balas akan...", options: ["Berkurang", "Bertambah", "Tidak berubah", "Bertambah kemudian berkurang"], answer: "Berkurang" },
+                { question: "Manakah antara berikut BUKAN syarat untuk perlanggaran berkesan?", options: ["Zarah mesti berlanggar", "Perlanggaran mesti pada suhu yang tinggi", "Perlanggaran mesti dengan orientasi yang betul", "Zarah mesti mempunyai tenaga melebihi tenaga pengaktifan"], answer: "Perlanggaran mesti pada suhu yang tinggi" },
+                { question: "Jika 50 cm³ gas hidrogen terkumpul dalam 25 saat, apakah kadar tindak balas purata?", options: ["0.5 cm³ s⁻¹", "2.0 cm³ s⁻¹", "25 cm³ s⁻¹", "50 cm³ s⁻¹"], answer: "2.0 cm³ s⁻¹" }
+            ];
+            
+            const startQuizBtn = document.getElementById('start-quiz-btn');
+            const restartQuizBtn = document.getElementById('restart-quiz-btn');
+            const quizStartScreen = document.getElementById('quiz-start-screen');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizEndScreen = document.getElementById('quiz-end-screen');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const questionNumber = document.getElementById('question-number');
+            const progressBar = document.getElementById('progress-bar');
+            const finalScore = document.getElementById('final-score');
+
+            let shuffledQuestions, currentQuestionIndex, score;
+
+            startQuizBtn.addEventListener('click', startQuiz);
+            restartQuizBtn.addEventListener('click', startQuiz);
+
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            function startQuiz() {
+                score = 0;
+                currentQuestionIndex = 0;
+                shuffledQuestions = shuffleArray([...quizData]);
+                
+                quizStartScreen.classList.add('hidden');
+                quizEndScreen.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+
+                showNextQuestion();
+            }
+
+            function showNextQuestion() {
+                resetState();
+                if (currentQuestionIndex < shuffledQuestions.length) {
+                    const currentQuestion = shuffledQuestions[currentQuestionIndex];
+                    questionText.innerText = currentQuestion.question;
+                    questionNumber.innerText = currentQuestionIndex + 1;
+                    progressBar.style.width = `${((currentQuestionIndex + 1) / shuffledQuestions.length) * 100}%`;
+                    
+                    const shuffledOptions = shuffleArray([...currentQuestion.options]);
+                    shuffledOptions.forEach(option => {
+                        const button = document.createElement('button');
+                        button.innerText = option;
+                        button.classList.add('quiz-option', 'p-4', 'rounded-lg', 'text-left', 'transition-transform', 'duration-200');
+                        button.style.backgroundColor = '#34495E';
+                        button.addEventListener('click', () => selectAnswer(button, option, currentQuestion.answer));
+                        optionsContainer.appendChild(button);
+                    });
+                } else {
+                    endQuiz();
+                }
+            }
+
+            function resetState() {
+                while(optionsContainer.firstChild) {
+                    optionsContainer.removeChild(optionsContainer.firstChild);
+                }
+            }
+
+            function selectAnswer(button, selectedOption, correctAnswer) {
+                if (selectedOption === correctAnswer) {
+                    score++;
+                    button.classList.add('correct');
+                } else {
+                    button.classList.add('incorrect');
+                    // Highlight the correct answer
+                    Array.from(optionsContainer.children).forEach(btn => {
+                        if (btn.innerText === correctAnswer) {
+                            btn.classList.add('correct');
+                        }
+                    });
+                }
+
+                // Disable all buttons
+                Array.from(optionsContainer.children).forEach(btn => {
+                    btn.disabled = true;
+                });
+
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    showNextQuestion();
+                }, 1500); // Wait 1.5 seconds before next question
+            }
+
+
+
+            function endQuiz() {
+                quizContainer.classList.add('hidden');
+                quizEndScreen.classList.remove('hidden');
+                finalScore.innerText = `${score} / ${shuffledQuestions.length}`;
+            }
+        });
+    </script>
+</body>
+</html>
+
